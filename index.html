@@ -15414,11 +15414,197 @@ function mmOpenBig(kind){ const box=el2('div',{className:'refList mmBig'}); box.
 // ---------- ❓ ayuda (nueva app) ----------
 try{ APPS.push(['ayuda','❓','Ayuda','#e0f4ff','#3a8ad8']); }catch(e){}
 launch=(function(o){ return function(id){ if(id==='ayuda'){ closeAll(); const box=el2('div',{className:'refList'}); box.appendChild(el2('h3',{textContent:'❓ Ayuda y atajos'}));
-  const g=el2('div',{className:'helpGrid'}); const L=[['WASD / flechas','Moverte'],['Espacio','Saltar'],['E','Usar / entrar / hablar'],['Enter','Escribir en el chat'],['F','Disparar (en el enfrentamiento de la misión)'],['Rueda / + −','Acercar o alejar la cámara'],['📱 Móvil','Todas las apps: misiones, tienda, vestidor, mapa, clima, fotomatón…'],['🗺️ Minimapa','Tócalo para ver el mapa grande (exterior, ciudad y sótano)'],['🪟 Ventanas','El chat, el ranking y el móvil se pueden mover arrastrando su barra azul; — para minimizar'],['📋 Misiones','3 misiones nuevas cada día con premios'],['🏅 Logros','Más de 20 logros con recompensas'],['🛡️ Eventos','Sobrevive fuera para ganar perlas (en edificios no cuenta)']];
+  const g=el2('div',{className:'helpGrid'}); const L=[['WASD / flechas','Moverte'],['Espacio','Saltar'],['Shift / 🏃','Correr (gasta energía, barra verde)'],['📍 Mapa grande','Toca el mapa del exterior para poner un marcador y seguir la flecha'],['🔔 / ⚙️','Historial de avisos y ajustes (calidad, FPS, botón de correr…)'],['E','Usar / entrar / hablar'],['Enter','Escribir en el chat'],['F','Disparar (en el enfrentamiento de la misión)'],['Rueda / + −','Acercar o alejar la cámara'],['📱 Móvil','Todas las apps: misiones, tienda, vestidor, mapa, clima, fotomatón…'],['🗺️ Minimapa','Tócalo para ver el mapa grande (exterior, ciudad y sótano)'],['🪟 Ventanas','El chat, el ranking y el móvil se pueden mover arrastrando su barra azul; — para minimizar'],['📋 Misiones','3 misiones nuevas cada día con premios'],['🏅 Logros','Más de 20 logros con recompensas'],['🛡️ Eventos','Sobrevive fuera para ganar perlas (en edificios no cuenta)']];
   for(const [k,v] of L){ g.appendChild(el2('kbd',{textContent:k})); g.appendChild(el2('span',{textContent:v})); } box.appendChild(g);
   const r=el2('div',{className:'row',style:'margin-top:10px;gap:8px;justify-content:center;flex-wrap:wrap'}); r.appendChild(el2('button',{className:'btn small blue',textContent:'🪟 Ventanas: '+(gwCfg('chat').on?'activadas':'desactivadas'),onclick:e=>{ const on=!gwCfg('chat').on; for(const id in GWIN) gwCfg(id).on=on; saveAll(); e.target.textContent='🪟 Ventanas: '+(on?'activadas':'desactivadas'); for(const id in GWIN){ const s=$(id); if(s&&!on){ s.classList.remove('gWin','gwMin'); const p=$(GWIN[id][0]); if(p){ p.classList.remove('gwP','gwRes','gwGlass'); p.style.cssText=''; const b=p.querySelector(':scope>.admBar'); if(b) b.remove(); } } } }}));
   r.appendChild(el2('button',{className:'btn small',textContent:'↺ Recolocar ventanas',onclick:()=>{ SAVE.wins={}; SAVE.admWin=null; saveAll(); toast('🪟 Ventanas recolocadas'); }})); box.appendChild(r);
   box.appendChild(el2('button',{className:'btn',textContent:'Cerrar',onclick:closeModal,style:'margin-top:10px'})); modal(box); return; } return o.apply(this,arguments); }; })(launch);
+/* ===================== ✨ Mejoras generales: correr, marcador del mapa, avisos, ajustes, números flotantes ===================== */
+SAVE.opt=Object.assign({sprintBtn:'auto',floatN:true,fps:false,coords:false,q:-1},SAVE.opt||{});
+{ const s=document.createElement('style'); s.textContent=`#stamW{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:120px;height:10px;border-radius:8px;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,40,90,.25);overflow:hidden;z-index:6;pointer-events:none;transition:opacity .3s}#stamW>i{display:block;height:100%;background:linear-gradient(90deg,#5fd35f,#a8f05a);border-radius:8px}#stamW.low>i{background:linear-gradient(90deg,#ff7a5a,#ffb15a)}
+#runBtn{position:fixed;right:18px;bottom:150px;width:64px;height:64px;border-radius:50%;z-index:6;font:900 26px Nunito;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#bdf0ff,#3aa8e8);box-shadow:0 6px 16px rgba(0,60,120,.3);touch-action:none}#runBtn.on{background:radial-gradient(circle at 35% 30%,#d8ffc0,#3ac83a)}
+.fNum{position:fixed;z-index:12;font:900 20px Nunito;color:#fff;text-shadow:0 2px 0 #0a6fb0,0 0 8px rgba(0,80,160,.6);pointer-events:none;animation:fNum 1.3s ease-out forwards}.fNum.neg{text-shadow:0 2px 0 #b02a2a,0 0 8px rgba(160,0,0,.6)}@keyframes fNum{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-46px) scale(1);opacity:0}}
+#infoChip{position:fixed;left:12px;bottom:12px;z-index:6;font:800 12px Nunito;color:#0a4f80;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.7);pointer-events:none}
+.avItem{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.6);margin:4px 0;font:700 13px Nunito}.avItem small{color:#5a7a9a;white-space:nowrap}
+.optRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.6);margin:5px 0;font:800 14px Nunito;text-align:left}.optRow select{font:800 13px Nunito;border-radius:10px;padding:3px 6px;border:2px solid #bfe4ff}`; document.head.appendChild(s); }
+// ---------- 🏃 correr con energía ----------
+const RUN={st:100,on:false,btn:false,hold:false};
+const stW=el2('div',{id:'stamW'}); stW.appendChild(el2('i')); document.body.appendChild(stW); stW.style.opacity=0;
+const runB=el2('button',{id:'runBtn',textContent:'🏃',title:'Correr (Shift)'}); document.body.appendChild(runB); runB.hidden=true;
+runB.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); RUN.btn=!RUN.btn; runB.classList.toggle('on',RUN.btn); });
+addEventListener('keydown',e=>{ if(e.key==='Shift') RUN.hold=true; }); addEventListener('keyup',e=>{ if(e.key==='Shift') RUN.hold=false; }); addEventListener('blur',()=>{ RUN.hold=false; });
+function runCanMode(){ return ['plaza','exterior','tienda','edif','cole','house'].includes(mode)&&!anyOpen(); }
+evSpeedMul=(function(o){ return function(){ const m=o.apply(this,arguments); return RUN.on?m*1.6:m; }; })(evSpeedMul);
+setInterval(()=>{ const dt=.05, moving=typeof P!=='undefined'&&Math.hypot(P.vx||0,P.vy||0)>60, want=(RUN.hold||RUN.btn)&&runCanMode()&&moving;
+  if(want&&RUN.st>0){ RUN.on=true; RUN.st=Math.max(0,RUN.st-dt*22); if(Math.random()<.5&&typeof parts!=='undefined') parts.push({x:P.x+(Math.random()-.5)*16,y:P.y+2,vx:-P.vx*.15+(Math.random()-.5)*40,vy:-10-Math.random()*20,a:.6,r:3,k:'polvo',rot:0}); if(RUN.st<=0){ RUN.on=false; RUN.btn=false; runB.classList.remove('on'); RUN.tired=Date.now()+1500; } }
+  else { RUN.on=false; if(!RUN.tired||Date.now()>RUN.tired) RUN.st=Math.min(100,RUN.st+dt*(moving?10:20)); }
+  stW.firstChild.style.width=RUN.st+'%'; stW.classList.toggle('low',RUN.st<30); stW.style.opacity=(RUN.st<100&&runCanMode())?1:0;
+  const touchDev=matchMedia('(pointer:coarse)').matches, sb=SAVE.opt.sprintBtn; runB.hidden=!(runCanMode()&&(sb==='on'||(sb==='auto'&&touchDev))); },50);
+// ---------- ✨ números flotantes al ganar / perder perlas ----------
+let fnLast=null;
+updateBal=(function(o){ return function(){ const prev=fnLast; o.apply(this,arguments); const cur=SAVE.pearls; fnLast=cur; if(prev===null||cur===prev||!SAVE.opt.floatN) return; const d=cur-prev; const b=$('bal'); if(!b||!b.offsetParent) return; const r=b.getBoundingClientRect(); const f=el2('div',{className:'fNum'+(d<0?' neg':''),textContent:(d>0?'+':'')+d+' 🦪'}); f.style.left=(r.right+8+Math.random()*20)+'px'; f.style.top=(r.top+r.height/2-12)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1400); }; })(updateBal);
+// ---------- 📍 marcador en el mapa ----------
+function wpDist(){ return SAVE.wp?Math.hypot(SAVE.wp.x-P.x,SAVE.wp.y-P.y):0; }
+mmOpenBig=(function(o){ return function(kind){ o.apply(this,arguments); if(kind!=='exterior') return; const cv2=document.querySelector('.mmBig canvas'); if(!cv2) return; const leg=document.querySelector('.mmBig .mmLeg'); if(leg) leg.insertAdjacentHTML('beforeend','<span>📍 Toca el mapa para poner un marcador</span>');
+  const box=cv2.parentElement; const clr=el2('button',{className:'btn small',textContent:'🗑️ Quitar marcador',style:'margin-top:6px',onclick:()=>{ SAVE.wp=null; saveAll(); toast('📍 Marcador quitado'); }}); box.insertBefore(clr,leg?leg.nextSibling:null);
+  cv2.addEventListener('pointerdown',e=>{ const r=cv2.getBoundingClientRect(), s=cv2.__s; if(!s) return; SAVE.wp={x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}; saveAll(); sfx&&sfx('pop'); toast('📍 Marcador colocado · sigue la flecha'); });
+  const c=cv2.getContext('2d'); const iv=setInterval(()=>{ if(!cv2.isConnected){ clearInterval(iv); return; } if(SAVE.wp&&cv2.__s){ const s=cv2.__s; c.save(); c.font='22px serif'; c.textAlign='center'; c.fillText('📍',SAVE.wp.x*s,SAVE.wp.y*s); c.restore(); } },120); }; })(mmOpenBig);
+drawMinimap=(function(o){ return function(){ o.apply(this,arguments); if(!SAVE.wp||mode!=='exterior') return; try{ const c=ctx, w=Math.min(180,W*.32), x=W-w-12, y=W<=720?120:64, s=w/EW; c.save(); c.font='14px serif'; c.textAlign='center'; c.fillText('📍',x+SAVE.wp.x*s,y+SAVE.wp.y*s+4);
+  const d=wpDist(); if(d<140){ SAVE.wp=null; saveAll(); toast('📍 ¡Has llegado al marcador!'); c.restore(); return; }
+  const z=(typeof zoomOf==='function')?zoomOf('exterior'):1, px=(P.x-cam.x)*z, py=(P.y-cam.y)*z, a=Math.atan2(SAVE.wp.y-P.y,SAVE.wp.x-P.x), R=86, ax=px+Math.cos(a)*R, ay=py-30+Math.sin(a)*R;
+  c.translate(ax,ay); c.rotate(a); c.globalAlpha=.6+.3*Math.sin(now*5); c.fillStyle='#ff4f8f'; c.strokeStyle='#fff'; c.lineWidth=3; c.beginPath(); c.moveTo(18,0); c.lineTo(-10,-12); c.lineTo(-4,0); c.lineTo(-10,12); c.closePath(); c.stroke(); c.fill(); c.rotate(-a); c.globalAlpha=1;
+  c.font='900 12px Nunito'; c.lineWidth=3; c.strokeStyle='rgba(255,255,255,.95)'; const t=Math.round(d/10)+' m'; c.strokeText(t,0,26); c.fillStyle='#b0205a'; c.fillText(t,0,26); c.restore(); }catch(e){} }; })(drawMinimap);
+// ---------- 🔔 historial de avisos ----------
+const AVISOS=[];
+toast=(function(o){ return function(msg){ try{ const m=String(msg); if(m&&!(AVISOS[0]&&AVISOS[0].m===m&&Date.now()-AVISOS[0].t<1500)){ AVISOS.unshift({m,t:Date.now()}); if(AVISOS.length>60) AVISOS.pop(); } }catch(e){} return o.apply(this,arguments); }; })(toast);
+// ---------- FPS / coordenadas ----------
+const infoC=el2('div',{id:'infoChip'}); document.body.appendChild(infoC); infoC.hidden=true; let fpsN=0, fpsV=0, fpsT=performance.now();
+(function fl(ts){ fpsN++; if(ts-fpsT>=1000){ fpsV=Math.round(fpsN*1000/(ts-fpsT)); fpsN=0; fpsT=ts; const L=[]; if(SAVE.opt.fps) L.push('⚡ '+fpsV+' FPS'); if(SAVE.opt.coords&&typeof P!=='undefined') L.push('📌 '+Math.round(P.x)+', '+Math.round(P.y)+' · '+mode); infoC.textContent=L.join('  ·  '); infoC.hidden=!L.length; } requestAnimationFrame(fl); })(performance.now());
+// calidad gráfica fija
+setInterval(()=>{ const q=SAVE.opt.q; if(q>=0&&PERF.lv!==q){ PERF.lv=q; try{ perfDPR(); }catch(e){} } },1000);
+// ---------- apps nuevas: Avisos y Ajustes ----------
+try{ APPS.push(['avisos','🔔','Avisos','#fff4d8','#e0a020']); }catch(e){}
+function agoTxt(t){ const s=Math.round((Date.now()-t)/1000); return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'; }
+launch=(function(o){ return function(id){
+  if(id==='avisos'){ closeAll(); const box=el2('div',{className:'refList'}); box.appendChild(el2('h3',{textContent:'🔔 Últimos avisos'})); const L=el2('div',{style:'max-height:55vh;overflow:auto'}); if(!AVISOS.length) L.appendChild(el2('p',{textContent:'Todavía no hay avisos en esta partida.'})); for(const a of AVISOS){ const it=el2('div',{className:'avItem'}); it.appendChild(el2('span',{textContent:a.m,style:'flex:1'})); it.appendChild(el2('small',{textContent:agoTxt(a.t)})); L.appendChild(it); } box.appendChild(L); box.appendChild(el2('button',{className:'btn',textContent:'Cerrar',onclick:closeModal,style:'margin-top:10px'})); modal(box); return; }
+  return o.apply(this,arguments); }; })(launch);
+/* ===================== 🗂️ Orden: móvil por secciones, ajustes unificados, panel admin con pestañas + apps nuevas ===================== */
+{ const s=document.createElement('style'); s.textContent=`.phSec{grid-column:1/-1;font:900 12px Nunito;color:#0a3f70;text-shadow:0 1px 0 rgba(255,255,255,.9);background:rgba(255,255,255,.55);border-radius:10px;padding:3px 8px;letter-spacing:.5px;text-transform:uppercase;margin:6px 2px -6px;opacity:.95}
+.phSecT{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font:900 14px Nunito;color:#1a4a7a}.phTg{min-width:92px}
+.admTabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;position:sticky;top:0;z-index:3;padding:6px;border-radius:14px;background:rgba(255,255,255,.75);backdrop-filter:blur(6px)}.admTabs button{border:2px solid #bfe4ff;background:#fff;border-radius:12px;padding:5px 10px;font:900 12px Nunito;color:#1a4a7a;cursor:pointer}.admTabs button.on{background:linear-gradient(180deg,#5ec8f5,#0a8fe0);color:#fff;border-color:#fff}.admTabs input{flex:1;min-width:120px;border:2px solid #bfe4ff;border-radius:12px;padding:5px 10px;font:800 12px Nunito}
+.admTabs .cnt{opacity:.7;font-size:10px;margin-left:3px}.stGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stBox{background:rgba(255,255,255,.7);border-radius:14px;padding:10px;text-align:center;font:800 12px Nunito;color:#4a6a8a}.stBox b{display:block;font:900 20px Nunito;color:#0a5f9a}
+.lgRow{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.65);border-radius:12px;padding:6px 8px;margin:4px 0;font:800 13px Nunito}.lgRow span{flex:1;text-align:left}
+#notasTx{width:100%;min-height:240px;border-radius:14px;border:2px solid #bfe4ff;padding:10px;font:700 14px Nunito;resize:vertical;box-sizing:border-box;background:rgba(255,255,255,.85)}`; document.head.appendChild(s); }
+
+// ---------- 📊 estadísticas de juego ----------
+SAVE.st3=Object.assign({dist:0,jumps:0,play:0,runs:0,tp:0,since:Date.now()},SAVE.st3||{});
+{ let lx=null, ly=null; setInterval(()=>{ if(document.hidden||typeof P==='undefined') return; SAVE.st3.play+=1; if(lx!==null&&['plaza','exterior','edif','tienda','cole','house'].includes(mode)){ const d=Math.hypot(P.x-lx,P.y-ly); if(d<600) SAVE.st3.dist+=d; } lx=P.x; ly=P.y; },1000); }
+doJump=(function(o){ return function(){ const b=P.jt; o.apply(this,arguments); if(P.jt!==b) SAVE.st3.jumps++; }; })(doJump);
+function fmtT(s){ const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+' h '+m+' min':m+' min'; }
+
+// ---------- 📌 lugares guardados ----------
+SAVE.places=Array.isArray(SAVE.places)?SAVE.places:[];
+function placeHere(){ if(mode==='plaza'||mode==='exterior') return {sc:mode,x:Math.round(P.x),y:Math.round(P.y)}; if(mode==='edif'&&ED){ let h=null; for(const k in ED_REG) if(ED_REG[k]===ED){ h=k; break; } if(h) return {sc:'edif',h,x:Math.round(P.x),y:Math.round(P.y)}; } return null; }
+function placeGo(q){ try{ closeAll(); closeModal&&closeModal(); }catch(e){} if(mode==='game'){ toast('Termina el minijuego primero'); return; } if(mode==='house') leaveHouse(); if(mode==='tienda') leaveTienda(); if(mode==='cole') leaveCole();
+  if(q.sc==='plaza') goPlaza(); else if(q.sc==='exterior'){ if(mode!=='exterior') goOutside(); } else if(q.sc==='edif'){ const R=ED_REG[q.h]; if(!R){ toast('Ese sitio ya no existe'); return; } goRoom(R); }
+  setTimeout(()=>{ P.x=q.x; P.y=q.y; P.vx=P.vy=0; if(mode==='exterior'){ cam.x=P.x-W/2; cam.y=P.y-H/2; } SAVE.st3.tp++; toast('📌 '+q.n); },60); }
+
+// ---------- apps nuevas ----------
+try{ APPS.push(['lugares','📌','Lugares','#ffe0ec','#e8508a'],['notas','🗒️','Notas','#fffbd0','#d8b020'],['stats','📊','Estadísticas','#e0f0ff','#3a7ad8']); }catch(e){}
+launch=(function(o){ return function(id){
+  if(id==='stats'){ closeAll(); const S=SAVE.st3, S2=SAVE.st2||{}; const box=el2('div',{className:'refList'}); box.appendChild(el2('h3',{textContent:'📊 Tus estadísticas'})); const g=el2('div',{className:'stGrid'});
+    const L=[['⏱️','Tiempo jugado',fmtT(S.play)],['👣','Distancia',Math.round(S.dist/10).toLocaleString('es-ES')+' m'],['🦘','Saltos',S.jumps.toLocaleString('es-ES')],['🦪','Perlas ahora',(SAVE.pearls||0).toLocaleString('es-ES')],['💰','Perlas en total',(SAVE.total||0).toLocaleString('es-ES')],['📌','Viajes rápidos',S.tp],['🏅','Logros',Object.keys(SAVE.ach||{}).length],['🎁','Cofres abiertos',S2.chests||0]];
+    for(const [ic,n,v] of L){ const b=el2('div',{className:'stBox'}); b.appendChild(el2('b',{textContent:v})); b.appendChild(el2('span',{textContent:ic+' '+n})); g.appendChild(b); } box.appendChild(g);
+    box.appendChild(el2('p',{className:'note',textContent:'Contando desde el '+new Date(S.since).toLocaleDateString('es-ES'),style:'font:700 12px Nunito;color:#5a7a9a;margin-top:8px'}));
+    box.appendChild(el2('button',{className:'btn',textContent:'Cerrar',onclick:closeModal,style:'margin-top:8px'})); modal(box); return; }
+  if(id==='notas'){ closeAll(); const box=el2('div',{className:'refList'}); box.appendChild(el2('h3',{textContent:'🗒️ Mis notas'})); const ta=el2('textarea',{id:'notasTx',placeholder:'Apunta lo que quieras: códigos, ideas, dónde está cada cosa…'}); ta.value=SAVE.notes||''; ta.addEventListener('keydown',e=>e.stopPropagation()); let tm=null; ta.oninput=()=>{ SAVE.notes=ta.value.slice(0,5000); clearTimeout(tm); tm=setTimeout(saveAll,500); }; box.appendChild(ta);
+    box.appendChild(el2('p',{textContent:'Se guarda solo mientras escribes.',style:'font:700 12px Nunito;color:#5a7a9a'})); box.appendChild(el2('button',{className:'btn',textContent:'Cerrar',onclick:()=>{ saveAll(); closeModal(); },style:'margin-top:6px'})); modal(box); setTimeout(()=>ta.focus(),50); return; }
+  if(id==='lugares'){ closeAll(); const box=el2('div',{className:'refList'}); box.appendChild(el2('h3',{textContent:'📌 Mis lugares'})); box.appendChild(el2('p',{textContent:'Guarda sitios (plaza, exterior o edificios) y vuelve a ellos al instante. Máximo 8.',style:'font:700 12px Nunito;color:#4a6a8a'}));
+    const list=el2('div'); box.appendChild(list);
+    const draw=()=>{ list.innerHTML=''; if(!SAVE.places.length) list.appendChild(el2('p',{textContent:'Todavía no has guardado ningún lugar.',style:'font:700 13px Nunito'})); SAVE.places.forEach((q,i)=>{ const r=el2('div',{className:'lgRow'}); r.appendChild(el2('span',{textContent:'📍 '+q.n})); r.appendChild(el2('button',{className:'btn small blue',textContent:'🚀 Ir',onclick:()=>placeGo(q)})); r.appendChild(el2('button',{className:'btn small',textContent:'🗑️',onclick:()=>{ SAVE.places.splice(i,1); saveAll(); draw(); }})); list.appendChild(r); }); };
+    const row=el2('div',{className:'row',style:'gap:6px;margin-top:8px'}); const inp=el2('input',{className:'codeIn',placeholder:'Nombre del lugar',maxLength:20}); inp.addEventListener('keydown',e=>e.stopPropagation()); row.appendChild(inp);
+    row.appendChild(el2('button',{className:'btn small green',textContent:'➕ Guardar aquí',onclick:()=>{ const q=placeHere(); if(!q){ toast('Aquí no se puede guardar (solo plaza, exterior y edificios)'); return; } if(SAVE.places.length>=8){ toast('Máximo 8 lugares: borra alguno'); return; } q.n=(inp.value.trim()||(q.sc==='plaza'?'Plaza':q.sc==='exterior'?(curZone&&curZone.name?curZone.name:'Exterior'):((ED&&ED.name)||'Edificio'))).slice(0,20); SAVE.places.push(q); saveAll(); inp.value=''; draw(); toast('📌 Guardado: '+q.n); }})); box.appendChild(row);
+    draw(); box.appendChild(el2('button',{className:'btn',textContent:'Cerrar',onclick:closeModal,style:'margin-top:10px'})); modal(box); return; }
+  return o.apply(this,arguments); }; })(launch);
+
+// ---------- ⚙️ ajustes: una sola app, ordenada por secciones ----------
+renderApp=(function(o){ return function(){ o.apply(this,arguments); if(phoneApp!=='ajustes') return; try{ const scr=$('phBody'), O=SAVE.opt; if(!scr) return;
+  // títulos de sección para lo que ya había
+  const h4=scr.querySelector('h4'); if(h4) h4.textContent='👤 Tu nombre';
+  const sec=t=>scr.appendChild(el2('div',{className:'phSecT',textContent:t}));
+  const tg=(key,on,off)=>phBtn(O[key]?on:off,O[key]?'green phTg':'phTg',()=>{ O[key]=!O[key]; saveAll(); renderApp(); });
+  const cyc=(key,vals)=>{ const i=Math.max(0,vals.findIndex(v=>v[0]===O[key])); return phBtn(vals[i][1],'blue phTg',()=>{ O[key]=vals[(i+1)%vals.length][0]; saveAll(); if(key==='q'&&O.q<0){ PERF.lv=0; try{ perfDPR(); }catch(e){} } renderApp(); }); };
+  sec('🎨 Gráficos'); scr.appendChild(phRow('🖥️','Calidad gráfica','Bájala si el juego va con lag',cyc('q',[[-1,'Automática'],[0,'Alta'],[1,'Media'],[2,'Baja'],[3,'Mínima']])));
+  scr.appendChild(phRow('✨','Números al ganar perlas','+250 🦪 junto al contador',tg('floatN','Sí','No')));
+  scr.appendChild(phRow('⚡','Mostrar FPS','Abajo a la izquierda',tg('fps','Sí','No'))); scr.appendChild(phRow('📌','Mostrar coordenadas','Tu posición en el mapa',tg('coords','Sí','No')));
+  sec('🎮 Juego'); scr.appendChild(phRow('🏃','Botón de correr','También puedes mantener Shift',cyc('sprintBtn',[['auto','Solo móvil'],['on','Siempre'],['off','Nunca']])));
+  const wOn=gwCfg('chat').on; scr.appendChild(phRow('🪟','Ventanas movibles','Chat, ranking y móvil como ventanas',phBtn(wOn?'Sí':'No',wOn?'green phTg':'phTg',()=>{ const on=!wOn; for(const k in GWIN) gwCfg(k).on=on; saveAll(); for(const k in GWIN){ const s=$(k); if(s&&!on){ s.classList.remove('gWin','gwMin'); const p=$(GWIN[k][0]); if(p){ p.classList.remove('gwP','gwRes','gwGlass'); p.style.cssText=''; const b=p.querySelector(':scope>.admBar'); if(b) b.remove(); } } else if(s&&on&&!s.hidden) gwApply(k); } renderApp(); })));
+  scr.appendChild(phRow('↺','Recolocar ventanas','Si alguna se ha salido de la pantalla',phBtn('Recolocar','phTg',()=>{ SAVE.wins={}; SAVE.admWin=null; saveAll(); toast('🪟 Ventanas recolocadas'); })));
+  scr.appendChild(phRow('❓','Ayuda y atajos','Todos los controles',phBtn('Abrir','blue phTg',()=>launch('ayuda'))));
+  // mover la parte de sonido/código bajo su título
+  const rows=[...scr.querySelectorAll(':scope>.phRow')]; const snd=rows.filter(r=>/Música|Efectos de sonido/.test(r.textContent)), acc=rows.filter(r=>/código de amigo|Controles/.test(r.textContent));
+  const first=scr.querySelector('.phSecT'); const s1=el2('div',{className:'phSecT',textContent:'🔊 Sonido'}); scr.insertBefore(s1,first); for(const r of snd) scr.insertBefore(r,first); const s2=el2('div',{className:'phSecT',textContent:'🪪 Cuenta'}); scr.insertBefore(s2,first); for(const r of acc) scr.insertBefore(r,first);
+}catch(e){ console.error(e); } }; })(renderApp);
+
+// ---------- 🛡️ panel admin: pestañas, buscador y tarjetas nuevas ----------
+const ADM_CAT=[['todo','📋 Todo'],['jug','👥 Jugadores'],['mundo','🌍 Mundo'],['fiesta','🎉 Eventos y efectos'],['prem','🎁 Premios'],['herr','🧰 Herramientas']];
+function admCatOf(t){ if(/Resumen|Rápid/i.test(t)) return 'todo'; if(/Agarrar|Flotar|Bots|Ver a un jugador|Otros/i.test(t)) return 'herr'; if(/Perlas|Poderes|Recompensas|Títulos|Lluvia de perlas|regalo/i.test(t)) return 'prem'; if(/Eventos|diversión|Efectos|Cuenta atrás|Anuncios|Avisos|Clima/i.test(t)) return 'fiesta'; if(/Ir a cualquier|Mover|Misión|Dónde está/i.test(t)) return 'mundo'; return 'jug'; }
+admPanel=(function(o){ return function(){ const host=$('cheatP'), st=host?host.scrollTop:0; o.apply(this,arguments); try{ const box=$('admBox'); if(!box||!admIsAdmin(ME)) return; const grid=box.querySelector('.admGrid'); if(!grid) return;
+  const card=(t,cls)=>{ const c=el2('div',{className:'admCard '+(cls||'')}); c.appendChild(el2('h4',{textContent:t})); grid.insertBefore(c,grid.firstChild); return c; };
+  const B=(row,txt,cls,fn)=>row.appendChild(el2('button',{className:'btn small '+(cls||''),textContent:txt,onclick:fn}));
+  // ⚡ acciones rápidas para todos
+  { const c=card('⚡ Acciones rápidas (todos)','admWide'); c.appendChild(el2('p',{className:'admNote',textContent:'Afectan a todos los jugadores conectados a la vez.'})); const r=el2('div',{className:'admBtns'}); c.appendChild(r);
+    B(r,'🧲 Traer a todos','blue',async()=>{ if(mode==='game'){ toast('Sal del minijuego'); return; } if(await admSend('*','bring',admHere())) toast('🧲 Trayendo a todos'); });
+    B(r,'🏠 Todos a la plaza','',async()=>{ if(await admSend('*','goto',{sc:'plaza'})) toast('🏠 Todos a la plaza'); });
+    B(r,'🌳 Todos fuera','',async()=>{ if(await admSend('*','goto',{sc:'exterior'})) toast('🌳 Todos al exterior'); });
+    B(r,'💚 Curar a todos','green',async()=>{ if(await admSend('*','heal')) toast('💚 Curados'); });
+    B(r,'💃 Todos a bailar','',async()=>{ if(await admSend('*','emote',{txt:'bailar'})) toast('💃 ¡A bailar!'); });
+    B(r,'👋 Todos saludan','',async()=>{ if(await admSend('*','emote',{txt:'saludar'})) toast('👋 Saludo enviado'); }); }
+  // 📊 resumen
+  { const c=card('📊 Resumen del servidor','admWide'); const on={}; let n=0, bots=0; for(const id in OTHERS){ const q=OTHERS[id]; if(!q||!q.sc) continue; if(typeof isBot==='function'&&isBot(q.by)){ bots++; continue; } n++; const k=q.sc==='edif'?((ED_REG[q.hown]&&ED_REG[q.hown].name)||'Edificio'):({plaza:'Plaza',exterior:'Exterior',house:'Casas',game:'Minijuegos',tienda:'Tienda',cole:'Cole'}[q.sc]||q.sc); on[k]=(on[k]||0)+1; }
+    const g=el2('div',{className:'stGrid'}); const add=(v,l)=>{ const b=el2('div',{className:'stBox'}); b.appendChild(el2('b',{textContent:v})); b.appendChild(el2('span',{textContent:l})); g.appendChild(b); };
+    add(n+1,'👥 Conectados (contigo)'); add(bots,'🤖 Bots'); add((typeof fpsV!=='undefined'?fpsV:'?')+' FPS','⚡ Tu rendimiento'); add(['Alta','Media','Baja','Mínima'][PERF.lv]||'?','🎨 Calidad actual'); c.appendChild(g);
+    const ks=Object.keys(on); c.appendChild(el2('p',{className:'admNote',textContent:ks.length?'Dónde están: '+ks.map(k=>k+' '+on[k]).join(' · '):'No hay más jugadores conectados ahora mismo.',style:'margin-top:6px'})); }
+  // pestañas
+  const cards=[...grid.querySelectorAll(':scope>.admCard')]; for(const c of cards){ const h=c.querySelector('h4'); c.dataset.cat=admCatOf(h?h.textContent:''); }
+  const bar=el2('div',{className:'admTabs'}); const cur=SAVE.admTab||'todo'; const q=el2('input',{type:'text',placeholder:'🔍 Buscar comando…'}); q.value=SAVE.admQ||'';
+  const apply=()=>{ const tab=SAVE.admTab||'todo', s=(SAVE.admQ||'').toLowerCase().trim(); for(const c of cards){ const okT=tab==='todo'||c.dataset.cat===tab||c.dataset.cat==='todo'&&tab==='todo'; const okS=!s||c.textContent.toLowerCase().includes(s); c.style.display=(okS&&(s?true:okT))?'':'none'; } for(const b of bar.querySelectorAll('button')) b.classList.toggle('on',b.dataset.t===tab); };
+  for(const [k,l] of ADM_CAT){ const n=k==='todo'?cards.length:cards.filter(c=>c.dataset.cat===k).length; const b=el2('button',{textContent:l}); b.dataset.t=k; b.appendChild(el2('span',{className:'cnt',textContent:n})); b.onclick=()=>{ SAVE.admTab=k; saveAll(); apply(); if(host) host.scrollTop=0; }; bar.appendChild(b); }
+  q.addEventListener('keydown',e=>e.stopPropagation()); q.oninput=()=>{ SAVE.admQ=q.value; apply(); }; bar.appendChild(q); grid.parentNode.insertBefore(bar,grid); apply();
+  if(host) host.scrollTop=st; }catch(e){ console.error(e); } }; })(admPanel);
+/* ===================== 🫧 AeroGram 3.0: filtros, presumir look, check-in, sugerencias, emojis rápidos, nuevas publicaciones ===================== */
+{ const s=document.createElement('style'); s.textContent=`.ag3Quick{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto}.ag3Quick button{flex:0 0 auto;border:2px solid #fff;border-radius:16px;padding:7px 11px;font:900 12px Nunito;color:#fff;cursor:pointer;box-shadow:0 3px 8px rgba(0,50,100,.18)}
+.ag3Sug{background:rgba(255,255,255,.75);border-radius:16px;padding:8px 10px;margin:6px 0 10px}.ag3Sug h5{margin:0 0 6px;font:900 13px Nunito;color:#1a4a7a;text-align:left}.ag3SugL{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.ag3SugI{flex:0 0 86px;text-align:center;font:800 11px Nunito;color:#2a3a5a}.ag3SugI img{width:52px;height:52px;border-radius:50%;border:3px solid #ff9ad5;background:#fff}.ag3SugI button{margin-top:3px;font:900 11px Nunito;border:none;border-radius:10px;padding:3px 8px;background:linear-gradient(180deg,#ff9ad5,#e8508a);color:#fff;cursor:pointer}
+.ag3Emo{display:flex;gap:4px;margin:4px 0 0;flex-wrap:wrap}.ag3Emo button{border:none;background:rgba(255,255,255,.8);border-radius:10px;padding:2px 6px;font-size:16px;cursor:pointer}
+.ag3Fil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ag3Fil button{border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#fff;cursor:pointer;font:900 11px Nunito;color:#1a4a7a}.ag3Fil button.on{border-color:#e8508a}.ag3Fil img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ag3NewP{position:sticky;top:4px;z-index:4;margin:0 auto 6px;display:block;border:none;border-radius:16px;padding:6px 14px;font:900 12px Nunito;color:#fff;background:linear-gradient(180deg,#5ec8f5,#0a8fe0);box-shadow:0 4px 12px rgba(0,60,120,.3);cursor:pointer}
+.ag3Stat{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;font:800 11px Nunito;color:#4a6a8a}`; document.head.appendChild(s); }
+const AG3={seenTop:null};
+async function ag3Post(o){ if(!DB||!canWrite){ toast('Necesitas iniciar sesión para publicar'); return false; } try{ await DB.collection('posts').add(Object.assign({u:ME,img:'',t:Date.now(),place:''},o)); toast('🫧 ¡Publicado en AeroGram!'); agTab='todos'; if(!$('menu').hidden&&phoneApp==='aerogram') renderApp(); return true; }catch(e){ toast(e&&e.code==='quota_exceeded'?'AeroGram está lleno, prueba más tarde':'No se pudo publicar'); return false; } }
+// 👕 presumir look: tarjeta con tu personaje
+function ag3LookImg(){ const c=document.createElement('canvas'); c.width=c.height=480; const x=c.getContext('2d'); const g=x.createLinearGradient(0,0,480,480); g.addColorStop(0,'#bff0ff'); g.addColorStop(1,'#ffd8f0'); x.fillStyle=g; x.fillRect(0,0,480,480);
+  for(let i=0;i<22;i++){ const r=6+hash(i*7)*26; x.strokeStyle='rgba(255,255,255,.75)'; x.lineWidth=2; x.beginPath(); x.arc(hash(i)*480,hash(i*3)*480,r,0,7); x.stroke(); }
+  x.fillStyle='rgba(255,255,255,.6)'; x.beginPath(); x.ellipse(240,410,120,24,0,0,7); x.fill();
+  try{ drawChar(x,Object.assign({},DEF,CH),240,405,4.2,now,1,false); }catch(e){}
+  x.font='900 30px Nunito'; x.textAlign='center'; x.lineWidth=6; x.strokeStyle='#fff'; const nm=(SAVE.name||'Yo'); x.strokeText(nm,240,52); x.fillStyle='#0a5f9a'; x.fillText(nm,240,52);
+  x.font='900 18px Nunito'; x.fillStyle='#e8508a'; x.fillText('✨ Mi look en Ciudad Aero ✨',240,462); return c.toDataURL('image/jpeg',.82); }
+function ag3Look(){ const img=ag3LookImg(); const cap=el2('textarea',{className:'agCap',maxLength:140,placeholder:'Escribe algo sobre tu look… #look'}); cap.value='¡Mirad mi nuevo look! #look'; cap.addEventListener('keydown',e=>e.stopPropagation());
+  modal(el2('div',{},[el2('h3',{textContent:'👕 Presume tu look'}),el2('img',{src:img,className:'fotoBig small'}),cap,mBtns([['🫧 Publicar','pink',async()=>{ const t=cap.value.trim().slice(0,140); closeModal(); await ag3Post({img,cap:t,place:placeName()}); }],['👕 Cambiar look antes','',()=>{ closeModal(); closeAll(); openEdit(); }],['Cancelar','blue',closeModal]])])); }
+// 📍 check-in
+function ag3Check(){ const pl=placeName(); const ta=el2('input',{className:'ag2In',maxLength:120,placeholder:'¿Qué haces aquí? (opcional)'}); ta.addEventListener('keydown',e=>e.stopPropagation()); const moods=['😄 Feliz','😎 Chill','🎉 De fiesta','🎮 Jugando','🛍️ De compras','😴 Descansando']; let md=moods[0]; const mr=el2('div',{className:'pchips'}); for(const m of moods){ const b=el2('button',{className:'pchip'+(m===md?' on':''),textContent:m,onclick:()=>{ md=m; [...mr.children].forEach(q=>q.classList.toggle('on',q===b)); }}); mr.appendChild(b); }
+  modal(el2('div',{},[el2('h3',{textContent:'📍 Check-in en '+pl}),el2('p',{textContent:'Comparte dónde estás para que tus amigos vengan.'}),mr,ta,mBtns([['🫧 Publicar','pink',async()=>{ const extra=ta.value.trim(); closeModal(); await ag3Post({kind:'txt',txt:'📍 Estoy en '+pl+' · '+md+(extra?'\n'+extra:'')+' #checkin',bg:5,place:pl}); }],['Cancelar','blue',closeModal]])])); }
+// 🎨 filtros al publicar una foto
+const AG3F=[['Normal','none'],['Cálido','sepia(.25) saturate(1.4) hue-rotate(-8deg)'],['Frío','saturate(1.15) hue-rotate(18deg) brightness(1.05)'],['Aero ✨','brightness(1.12) saturate(1.5) contrast(1.05)'],['B/N','grayscale(1) contrast(1.1)'],['Retro','sepia(.7) contrast(.95) brightness(1.05)']];
+function ag3Apply(src,fil){ return new Promise(res=>{ if(fil==='none') return res(src); const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.filter=fil; x.drawImage(im,0,0); res(c.toDataURL('image/jpeg',.9)); }; im.onerror=()=>res(src); im.src=src; }); }
+dlgPublish=(function(o){ return function(f){ if(f&&f.__fil) return o.call(this,f); let pick='none'; const g=el2('div',{className:'ag3Fil'});
+  for(const [n,fl] of AG3F){ const b=el2('button',{className:fl===pick?'on':''}); const im=el2('img',{src:f.src}); im.style.filter=fl; b.append(im,document.createTextNode(n)); b.onclick=()=>{ pick=fl; [...g.children].forEach(q=>q.classList.toggle('on',q===b)); }; g.appendChild(b); }
+  modal(el2('div',{},[el2('h3',{textContent:'🎨 Elige un filtro'}),g,mBtns([['Siguiente ➤','pink',async()=>{ closeModal(); const src=await ag3Apply(f.src,pick); o.call(this,Object.assign({},f,{src,__fil:1})); }],['Cancelar','blue',closeModal]])])); }; })(dlgPublish);
+// 😀 emojis rápidos en comentarios
+agPost=(function(o){ return function(p){ const card=o.apply(this,arguments); try{ const cf=card.querySelector('.agCf'); if(cf){ const inp=cf.querySelector('input'); const row=el2('div',{className:'ag3Emo'}); for(const e of ['😂','😍','🔥','👏','😮','💖','🥳','👍']) row.appendChild(el2('button',{type:'button',textContent:e,onclick:ev=>{ ev.preventDefault(); inp.value=(inp.value+e).slice(0,150); inp.focus(); }})); cf.after(row); const sync=()=>row.hidden=cf.hidden; sync(); new MutationObserver(sync).observe(cf,{attributes:true,attributeFilter:['hidden']}); } }catch(e){} return card; }; })(agPost);
+// pantalla principal: accesos rápidos, sugerencias y aviso de nuevas
+renderAerogram=(function(o){ return function(scr){ const firstTop=POSTS[0]&&POSTS[0].id; o.apply(this,arguments); try{ if(!DB||agTab!=='todos') { AG3.seenTop=firstTop; return; } const anchor=scr.querySelector('.ag2New'); if(!anchor){ AG3.seenTop=firstTop; return; }
+  const q=el2('div',{className:'ag3Quick'}); const QB=[['👕 Presume tu look','#ff9ad5','#e8508a',ag3Look],['📍 Check-in','#5ec8f5','#0a8fe0',ag3Check],['📸 Foto','#a8f05a','#2aa84a',()=>{ closeAll(); openCamera(); }],['📊 Encuesta','#ffe14d','#f0a020',()=>{ const b=scr.querySelectorAll('.ag2NewB'); if(b[1]) b[1].click(); }]];
+  for(const [l,c1,c2,fn] of QB){ const b=el2('button',{textContent:l,onclick:fn}); b.style.background='linear-gradient(180deg,'+c1+','+c2+')'; q.appendChild(b); } anchor.after(q);
+  // estadísticas del día
+  const day=Date.now()-86400000, today=POSTS.filter(p=>p.t>day), mine=POSTS.filter(p=>p.u===ME), rec=mine.reduce((s,p)=>s+likesOf(p.id).length,0); const st=el2('div',{className:'ag3Stat',textContent:'📰 '+today.length+' publicaciones hoy · 💖 '+rec+' me gusta recibidos en total'}); q.after(st);
+  // sugerencias de amigos
+  const fr=friendIds(); const cnt={}; for(const p of POSTS) if(p.u!==ME&&!fr.includes(p.u)&&!blocked(p.u)&&!(typeof isBot==='function'&&isBot(p.u))) cnt[p.u]=(cnt[p.u]||0)+1+likesOf(p.id).length; const sug=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+  if(sug.length){ const box=el2('div',{className:'ag3Sug'}); box.appendChild(el2('h5',{textContent:'✨ Quizá te interese seguir'})); const L=el2('div',{className:'ag3SugL'}); for(const u of sug){ const it=el2('div',{className:'ag3SugI'}); it.appendChild(el2('img',{src:avatar(PROFILES[u]&&PROFILES[u].ch||DEF,26)})); it.appendChild(el2('div',{textContent:pname(u).slice(0,11)})); it.appendChild(el2('button',{textContent:'➕ Amigo',onclick:()=>{ try{ addFriendById(u); }catch(e){ toast('No se pudo'); } }})); L.appendChild(it); } box.appendChild(L); st.after(box); }
+  // aviso de publicaciones nuevas mientras miras
+  if(AG3.seenTop&&firstTop&&AG3.seenTop!==firstTop){ const i=POSTS.findIndex(p=>p.id===AG3.seenTop); const n=i>0?i:1; const b=el2('button',{className:'ag3NewP',textContent:'⬆️ '+n+(n===1?' publicación nueva':' publicaciones nuevas'),onclick:()=>{ const body=$('phBody'); if(body) body.scrollTo({top:0,behavior:'smooth'}); b.remove(); AG3.seenTop=POSTS[0]&&POSTS[0].id; }}); scr.insertBefore(b,scr.firstChild.nextSibling); if(($('phBody')||{}).scrollTop<40) AG3.seenTop=firstTop; } else AG3.seenTop=firstTop;
+}catch(e){ console.error(e); } }; })(renderAerogram);
+/* ===================== 🫧 Acceso directo a Burbuja (la red social Aero) en lugar de AeroGram ===================== */
+const BURBUJA_URL='https://asensiounai0-sys.github.io/burbuja/';
+function openBurbuja(){ try{ const a=document.createElement('a'); a.href=BURBUJA_URL; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); toast('🫧 Abriendo Burbuja…'); }catch(e){ location.href=BURBUJA_URL; } }
+function dlgBurbuja(extra){ closeAll(); const box=el2('div',{className:'refList',style:'text-align:center'}); box.appendChild(el2('div',{textContent:'🫧',style:'font-size:56px;line-height:1'})); box.appendChild(el2('h3',{textContent:'Burbuja · la red social Aero'}));
+  box.appendChild(el2('p',{textContent:'Chatea, publica fotos e historias y sigue a tus amigos en Burbuja. Se abrirá en una pestaña nueva y el juego seguirá abierto aquí.',style:'font:700 13px Nunito;color:#3a5a7a'}));
+  if(extra) box.appendChild(el2('p',{textContent:extra,style:'font:800 12px Nunito;color:#e8508a'}));
+  box.appendChild(mBtns([['🫧 Ir a Burbuja','pink',()=>{ closeModal(); openBurbuja(); }],['Cancelar','blue',closeModal]])); modal(box); }
+try{ for(let i=APPS.length-1;i>=0;i--) if(APPS[i][0]==='aerogram') APPS.splice(i,1); APPS.push(['burbuja','🫧','Burbuja','#ffe0f4','#e8508a']); }catch(e){}
+launch=(function(o){ return function(id){ if(id==='burbuja'||id==='aerogram'){ dlgBurbuja(); return; } return o.apply(this,arguments); }; })(launch);
+// las fotos se comparten ahora en Burbuja: se descargan y se abre la red social
+dlgPublish=function(f){ closeModal&&closeModal(); dlgBurbuja('Para publicar esta foto: pulsa «⬇️ Descargar foto», abre Burbuja y súbela desde allí.'); setTimeout(()=>{ const r=document.querySelector('.refList .mBtns, .refList'); const b=el2('button',{className:'btn small',textContent:'⬇️ Descargar foto',style:'margin-top:6px',onclick:()=>downloadFoto(f)}); const box=[...document.querySelectorAll('.refList')].pop(); if(box) box.appendChild(b); },30); };
+renderApp=(function(o){ return function(){ if(phoneApp==='aerogram'){ phoneApp=null; try{ renderPhone(); }catch(e){} dlgBurbuja(); return; } o.apply(this,arguments); try{ for(const b of document.querySelectorAll('#phBody button')) if(/AeroGram/.test(b.textContent)){ b.textContent='🫧 Burbuja'; b.onclick=e=>{ e.stopPropagation(); dlgBurbuja(); }; } }catch(e){} }; })(renderApp);
 </script>
 <script>
 if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
