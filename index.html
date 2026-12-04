@@ -15439,10 +15439,10 @@ setInterval(()=>{ const dt=.05, moving=typeof P!=='undefined'&&Math.hypot(P.vx||
   if(want&&RUN.st>0){ RUN.on=true; RUN.st=Math.max(0,RUN.st-dt*22); if(Math.random()<.5&&typeof parts!=='undefined') parts.push({x:P.x+(Math.random()-.5)*16,y:P.y+2,vx:-P.vx*.15+(Math.random()-.5)*40,vy:-10-Math.random()*20,a:.6,r:3,k:'polvo',rot:0}); if(RUN.st<=0){ RUN.on=false; RUN.btn=false; runB.classList.remove('on'); RUN.tired=Date.now()+1500; } }
   else { RUN.on=false; if(!RUN.tired||Date.now()>RUN.tired) RUN.st=Math.min(100,RUN.st+dt*(moving?10:20)); }
   stW.firstChild.style.width=RUN.st+'%'; stW.classList.toggle('low',RUN.st<30); stW.style.opacity=(RUN.st<100&&runCanMode())?1:0;
-  const touchDev=matchMedia('(pointer:coarse)').matches, sb=SAVE.opt.sprintBtn; runB.hidden=!(runCanMode()&&(sb==='on'||(sb==='auto'&&touchDev))); },50);
+  const touchDev=matchMedia('(pointer:coarse)').matches, sb=(SAVE.opt||{}).sprintBtn; runB.hidden=!(runCanMode()&&(sb==='on'||(sb==='auto'&&touchDev))); },50);
 // ---------- ✨ números flotantes al ganar / perder perlas ----------
 let fnLast=null;
-updateBal=(function(o){ return function(){ const prev=fnLast; o.apply(this,arguments); const cur=SAVE.pearls; fnLast=cur; if(prev===null||cur===prev||!SAVE.opt.floatN) return; const d=cur-prev; const b=$('bal'); if(!b||!b.offsetParent) return; const r=b.getBoundingClientRect(); const f=el2('div',{className:'fNum'+(d<0?' neg':''),textContent:(d>0?'+':'')+d+' 🦪'}); f.style.left=(r.right+8+Math.random()*20)+'px'; f.style.top=(r.top+r.height/2-12)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1400); }; })(updateBal);
+updateBal=(function(o){ return function(){ const prev=fnLast; o.apply(this,arguments); const cur=SAVE.pearls; fnLast=cur; if(prev===null||cur===prev||!(SAVE.opt||{}).floatN) return; const d=cur-prev; const b=$('bal'); if(!b||!b.offsetParent) return; const r=b.getBoundingClientRect(); const f=el2('div',{className:'fNum'+(d<0?' neg':''),textContent:(d>0?'+':'')+d+' 🦪'}); f.style.left=(r.right+8+Math.random()*20)+'px'; f.style.top=(r.top+r.height/2-12)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1400); }; })(updateBal);
 // ---------- 📍 marcador en el mapa ----------
 function wpDist(){ return SAVE.wp?Math.hypot(SAVE.wp.x-P.x,SAVE.wp.y-P.y):0; }
 mmOpenBig=(function(o){ return function(kind){ o.apply(this,arguments); if(kind!=='exterior') return; const cv2=document.querySelector('.mmBig canvas'); if(!cv2) return; const leg=document.querySelector('.mmBig .mmLeg'); if(leg) leg.insertAdjacentHTML('beforeend','<span>📍 Toca el mapa para poner un marcador</span>');
@@ -15459,9 +15459,9 @@ const AVISOS=[];
 toast=(function(o){ return function(msg){ try{ const m=String(msg); if(m&&!(AVISOS[0]&&AVISOS[0].m===m&&Date.now()-AVISOS[0].t<1500)){ AVISOS.unshift({m,t:Date.now()}); if(AVISOS.length>60) AVISOS.pop(); } }catch(e){} return o.apply(this,arguments); }; })(toast);
 // ---------- FPS / coordenadas ----------
 const infoC=el2('div',{id:'infoChip'}); document.body.appendChild(infoC); infoC.hidden=true; let fpsN=0, fpsV=0, fpsT=performance.now();
-(function fl(ts){ fpsN++; if(ts-fpsT>=1000){ fpsV=Math.round(fpsN*1000/(ts-fpsT)); fpsN=0; fpsT=ts; const L=[]; if(SAVE.opt.fps) L.push('⚡ '+fpsV+' FPS'); if(SAVE.opt.coords&&typeof P!=='undefined') L.push('📌 '+Math.round(P.x)+', '+Math.round(P.y)+' · '+mode); infoC.textContent=L.join('  ·  '); infoC.hidden=!L.length; } requestAnimationFrame(fl); })(performance.now());
+(function fl(ts){ requestAnimationFrame(fl); fpsN++; if(ts-fpsT>=1000){ fpsV=Math.round(fpsN*1000/(ts-fpsT)); fpsN=0; fpsT=ts; const L=[]; if((SAVE.opt||{}).fps) L.push('⚡ '+fpsV+' FPS'); if((SAVE.opt||{}).coords&&typeof P!=='undefined') L.push('📌 '+Math.round(P.x)+', '+Math.round(P.y)+' · '+mode); infoC.textContent=L.join('  ·  '); infoC.hidden=!L.length; } })(performance.now());
 // calidad gráfica fija
-setInterval(()=>{ const q=SAVE.opt.q; if(q>=0&&PERF.lv!==q){ PERF.lv=q; try{ perfDPR(); }catch(e){} } },1000);
+setInterval(()=>{ const q=(SAVE.opt||{}).q; if(q>=0&&PERF.lv!==q){ PERF.lv=q; try{ perfDPR(); }catch(e){} } },1000);
 // ---------- apps nuevas: Avisos y Ajustes ----------
 try{ APPS.push(['avisos','🔔','Avisos','#fff4d8','#e0a020']); }catch(e){}
 function agoTxt(t){ const s=Math.round((Date.now()-t)/1000); return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'; }
@@ -15605,6 +15605,23 @@ launch=(function(o){ return function(id){ if(id==='burbuja'||id==='aerogram'){ d
 // las fotos se comparten ahora en Burbuja: se descargan y se abre la red social
 dlgPublish=function(f){ closeModal&&closeModal(); dlgBurbuja('Para publicar esta foto: pulsa «⬇️ Descargar foto», abre Burbuja y súbela desde allí.'); setTimeout(()=>{ const r=document.querySelector('.refList .mBtns, .refList'); const b=el2('button',{className:'btn small',textContent:'⬇️ Descargar foto',style:'margin-top:6px',onclick:()=>downloadFoto(f)}); const box=[...document.querySelectorAll('.refList')].pop(); if(box) box.appendChild(b); },30); };
 renderApp=(function(o){ return function(){ if(phoneApp==='aerogram'){ phoneApp=null; try{ renderPhone(); }catch(e){} dlgBurbuja(); return; } o.apply(this,arguments); try{ for(const b of document.querySelectorAll('#phBody button')) if(/AeroGram/.test(b.textContent)){ b.textContent='🫧 Burbuja'; b.onclick=e=>{ e.stopPropagation(); dlgBurbuja(); }; } }catch(e){} }; })(renderApp);
+/* ===================== 🛠️ Reparación de la partida: rellena lo que falte cuando la partida se carga de la nube ===================== */
+const SAVE_TPL=(()=>{ try{ return JSON.parse(JSON.stringify(SAVE)); }catch(e){ return {}; } })();
+const SAVE_DEEP=['opt','st2','st3','wins','heist'];
+function saveFix(){ try{ if(!SAVE||typeof SAVE!=='object') return; const T=SAVE_TPL, clone=v=>JSON.parse(JSON.stringify(v)), plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  for(const k in T){ if(SAVE[k]===undefined||SAVE[k]===null){ if(T[k]!==null&&T[k]!==undefined) SAVE[k]=clone(T[k]); } else if(plain(T[k])&&!plain(SAVE[k])&&!Array.isArray(T[k])&&typeof SAVE[k]!=='object'){ SAVE[k]=clone(T[k]); } else if(Array.isArray(T[k])&&!Array.isArray(SAVE[k])){ SAVE[k]=clone(T[k]); } }
+  for(const k of SAVE_DEEP) if(plain(T[k])&&plain(SAVE[k])) for(const j in T[k]) if(SAVE[k][j]===undefined) SAVE[k][j]=clone(T[k][j]);
+  if(!plain(SAVE.own)) SAVE.own={}; const cats=new Set([...Object.keys(typeof OPTS!=='undefined'?OPTS:{}),...Object.keys(T.own||{})]); try{ for(const c of CX) for(const it of c.items) cats.add(it.cat); }catch(e){} for(const c of cats) if(!Array.isArray(SAVE.own[c])) SAVE.own[c]=[];
+  if(!isFinite(SAVE.pearls)) SAVE.pearls=0; if(!isFinite(SAVE.total)) SAVE.total=0; }catch(e){} }
+saveFix();
+saveAll=(function(o){ return function(){ saveFix(); return o.apply(this,arguments); }; })(saveAll);
+updateBal=(function(o){ return function(){ saveFix(); try{ return o.apply(this,arguments); }catch(e){ try{ $('bal').textContent=SAVE.pearls; }catch(_){} } }; })(updateBal);
+addPearls=(function(o){ return function(){ saveFix(); return o.apply(this,arguments); }; })(addPearls);
+setInterval(saveFix,1000);
+// 🏠 cada habitación de una casa muestra solo a los jugadores que están en ella
+itPat=(function(o){ return function(pat){ o.apply(this,arguments); try{ if(mode==='house'&&pat.it) pat.it.hr=HROOM|0; }catch(e){} }; })(itPat);
+itPeer=(function(o){ return function(q,pr){ o.apply(this,arguments); try{ q.hr=(pr.it&&pr.it.hr)|0; }catch(e){} }; })(itPeer);
+renderHouse=(function(o){ return function(){ const hid=[]; try{ for(const id in OTHERS){ const q=OTHERS[id]; if(q&&q.sc==='house'&&q.hown===houseOwner&&(q.hr|0)!==(HROOM|0)){ q.sc='house_x'; hid.push(q); } } }catch(e){} try{ return o.apply(this,arguments); } finally{ for(const q of hid) if(q.sc==='house_x') q.sc='house'; } }; })(renderHouse);
 </script>
 <script>
 if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
